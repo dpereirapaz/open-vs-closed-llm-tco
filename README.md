@@ -38,6 +38,13 @@ Pages:
 | `calculator.html` | The interactive TCO calculator |
 | `tests.html` | Unit checks for the calculation engine |
 
+Not part of the deployable site:
+
+| Path | What it is |
+|---|---|
+| `video/` | A standalone [Remotion](https://www.remotion.dev) project that renders the promo video (16:9 + 9:16 MP4). Has its own `package.json`/build step. See `video/README.md`. |
+| `social/post-copy.md` | Launch caption variants (LinkedIn long/short, X). |
+
 ---
 
 ## Updating the pricing data

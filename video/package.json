@@ -1,0 +1,25 @@
+{
+  "name": "open-vs-closed-llm-tco-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion promo video for the Open vs. Closed LLM TCO project. Independent of the website.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "remotion studio",
+    "render:master": "remotion render Master out/master_16x9.mp4",
+    "render:vertical": "remotion render Vertical out/vertical_9x16.mp4",
+    "render": "npm run render:master && npm run render:vertical",
+    "still": "remotion still Master out/still.png --frame=30"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.230",
+    "@remotion/google-fonts": "4.0.230",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.230"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.6.3"
+  }
+}
