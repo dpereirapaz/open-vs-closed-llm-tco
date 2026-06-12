@@ -158,6 +158,12 @@ the formulas in the plan. Hand computations are documented in the source of this
   var ovOncall = ovOpen.parts.find(function (p) { return p.key === "oncall"; });
   assert("FTE override pins on-call to 0.5", ovOncall.fte === 0.5, ovOncall.fte, 0.5);
 
+  // enterprise discount: applies to seats + API, not admin
+  // Dept: seats 10000 + API 31875 = 41875; *0.8 = 33500; + admin 1250 = 34750
+  var disc = base(250, 3000); disc.closedDiscount = 0.2;
+  assert("20% enterprise discount -> closed 34750", Math.round(T.computeClosed(disc, DATA).total) === 34750, Math.round(T.computeClosed(disc, DATA).total), 34750);
+  assert("0% discount leaves closed unchanged", Math.round(T.computeClosed(base(250, 3000), DATA).total) === 43125, "", "");
+
   // managed scenario collapses infra; HA/DR shown as $0
   var m = base(250, 3000); m.openScenario = "managed";
   var mo = T.computeOpen(m, DATA);

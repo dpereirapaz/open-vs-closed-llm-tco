@@ -65,6 +65,11 @@
         <label style="display:flex;gap:0.5rem;align-items:center;margin-top:0.35rem;font-weight:400;">
           <input type="checkbox" id="admin" checked> <span class="small">Include admin overhead (0.1 FTE)</span>
         </label>
+        <div class="field" style="margin-top:0.75rem;margin-bottom:0;">
+          <div class="field-row"><label for="closed-discount">Enterprise discount</label><span class="field-val" id="closed-discount-val">0%</span></div>
+          <input type="range" id="closed-discount" min="0" max="0.6" step="0.01" value="0">
+          <span class="hint">Negotiated discount off seat + API list prices (not your admin cost)</span>
+        </div>
       </div>
 
       <div class="panel-section">

@@ -117,15 +117,19 @@
     var sp = seatPrice(state, data);
     var price = closedApiPrice(state, data);
 
-    var seatsCost = state.seats * sp;
-    var apiCost = tk.inMTok * price.in + tk.outMTok * price.out;
+    // Enterprise discount applies to the negotiable list prices (seats + API
+    // consumption), not to your own internal admin overhead.
+    var disc = clamp(state.closedDiscount || 0, 0, 0.9);
+    var seatsCost = state.seats * sp * (1 - disc);
+    var apiCost = (tk.inMTok * price.in + tk.outMTok * price.out) * (1 - disc);
     var admin = state.adminOverhead ? fteMonthly(data.closed_admin.admin_overhead_fte, peopleOverride(state, people)) : 0;
 
     return {
       total: seatsCost + apiCost + admin,
+      discount: disc,
       parts: [
-        { key: "seats", label: "Seats", value: seatsCost, layer: "closed" },
-        { key: "api", label: "API tokens", value: apiCost, layer: "closed-2" },
+        { key: "seats", label: "Seats" + (disc ? " (−" + Math.round(disc * 100) + "%)" : ""), value: seatsCost, layer: "closed" },
+        { key: "api", label: "API tokens" + (disc ? " (−" + Math.round(disc * 100) + "%)" : ""), value: apiCost, layer: "closed-2" },
         { key: "admin", label: "Admin overhead", value: admin, layer: "closed-3" }
       ],
       seatPrice: sp,
@@ -362,7 +366,7 @@
   function defaultState() {
     return {
       seats: 250, tokensM: 3000,
-      closedVendor: "blend", midMix: false, adminOverhead: true,
+      closedVendor: "blend", midMix: false, adminOverhead: true, closedDiscount: 0,
       openScenario: "cloud", gpuType: "h100", cloudHost: "neocloud",
       reservedShare: 0.5, openModel: "deepseek_v3_1_together",
       components: allOn(),
@@ -382,6 +386,7 @@
     if (params.cv) state.closedVendor = params.cv;
     if (params.mm) state.midMix = params.mm === "1";
     if (params.ao) state.adminOverhead = params.ao === "1";
+    if (params.cd) state.closedDiscount = +params.cd;
     if (params.os) state.openScenario = params.os;
     if (params.gt) state.gpuType = params.gt;
     if (params.ch) state.cloudHost = params.ch;
@@ -404,7 +409,7 @@
     var off = OPTIONAL.filter(function (k) { return !state.components[k]; }).join(",");
     var parts = [
       "s=" + Math.round(state.seats), "t=" + Math.round(state.tokensM),
-      "cv=" + state.closedVendor, "mm=" + (state.midMix ? 1 : 0), "ao=" + (state.adminOverhead ? 1 : 0),
+      "cv=" + state.closedVendor, "mm=" + (state.midMix ? 1 : 0), "ao=" + (state.adminOverhead ? 1 : 0), "cd=" + state.closedDiscount,
       "os=" + state.openScenario, "gt=" + state.gpuType, "ch=" + state.cloudHost,
       "rs=" + state.reservedShare, "om=" + state.openModel, "off=" + off
     ];
@@ -446,6 +451,7 @@
     setRadio("cv", state.closedVendor);
     setRadio("os", state.openScenario);
     el("midmix").checked = state.midMix;
+    el("closed-discount").value = state.closedDiscount;
     el("admin").checked = state.adminOverhead;
     el("gpu-type").value = state.gpuType;
     el("cloud-host").value = state.cloudHost;
@@ -597,6 +603,7 @@
     el("sub-managed").classList.toggle("hidden", state.openScenario !== "managed");
     el("cloud-host-field").classList.toggle("hidden", !(state.openScenario === "cloud" && state.gpuType === "h100"));
     el("reserved-val").textContent = Math.round(state.reservedShare * 100) + "%";
+    el("closed-discount-val").textContent = Math.round(state.closedDiscount * 100) + "%";
   }
 
   function fmtTokens(mtok) {
@@ -712,6 +719,7 @@
     document.querySelectorAll('input[name="cv"]').forEach(function (r) { r.addEventListener("change", function () { state.closedVendor = r.value; update(); }); });
     document.querySelectorAll('input[name="os"]').forEach(function (r) { r.addEventListener("change", function () { state.openScenario = r.value; syncControls(); update(); }); });
     el("midmix").addEventListener("change", function (e) { state.midMix = e.target.checked; update(); });
+    el("closed-discount").addEventListener("input", function (e) { state.closedDiscount = +e.target.value; el("closed-discount-val").textContent = Math.round(state.closedDiscount * 100) + "%"; update(); });
     el("admin").addEventListener("change", function (e) { state.adminOverhead = e.target.checked; update(); });
     el("gpu-type").addEventListener("change", function (e) { state.gpuType = e.target.value; syncControls(); update(); });
     el("cloud-host").addEventListener("change", function (e) { state.cloudHost = e.target.value; update(); });
