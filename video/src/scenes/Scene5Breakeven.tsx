@@ -47,7 +47,7 @@ export const Scene5Breakeven: React.FC<{ orientation: Orientation }> = ({ orient
 
         {/* crossover */}
         <circle cx={X(xc)} cy={openY(xc)} r={10 * pulse} fill="none" stroke={color.ink} strokeWidth={3} opacity={crossReveal} />
-        <text x={X(xc) + 18} y={openY(xc) - 16} fill={color.ink} fontFamily={font.mono} fontSize={24} opacity={crossReveal}>
+        <text x={X(xc) + 18} y={openY(xc) - 40} fill={color.ink} fontFamily={font.mono} fontSize={24} opacity={crossReveal}>
           open wins →
         </text>
 

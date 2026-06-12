@@ -11,30 +11,33 @@ import { Scene6Cta } from "./scenes/Scene6Cta";
 export const Tco: React.FC<{ orientation: Orientation }> = ({ orientation }) => {
   // Six sequences. Durations in frames at 30fps: 6s,10s,12s,10s,9s,8s = 55s.
   const D = { hook: 180, iceberg: 300, open: 360, toggle: 300, breakeven: 270, cta: 240 };
-  let from = 0;
-  const at = (n: number) => {
-    const f = from;
-    from += n;
-    return f;
+  // Explicit cumulative start offsets.
+  const F = {
+    hook: 0,
+    iceberg: D.hook,
+    open: D.hook + D.iceberg,
+    toggle: D.hook + D.iceberg + D.open,
+    breakeven: D.hook + D.iceberg + D.open + D.toggle,
+    cta: D.hook + D.iceberg + D.open + D.toggle + D.breakeven,
   };
   return (
     <AbsoluteFill style={{ backgroundColor: color.paper }}>
-      <Sequence from={at(0)} durationInFrames={D.hook}>
+      <Sequence from={F.hook} durationInFrames={D.hook}>
         <Scene1Hook orientation={orientation} />
       </Sequence>
-      <Sequence from={at(D.hook)} durationInFrames={D.iceberg}>
+      <Sequence from={F.iceberg} durationInFrames={D.iceberg}>
         <Scene2Iceberg orientation={orientation} />
       </Sequence>
-      <Sequence from={at(D.iceberg)} durationInFrames={D.open}>
+      <Sequence from={F.open} durationInFrames={D.open}>
         <Scene3OpenCheap orientation={orientation} />
       </Sequence>
-      <Sequence from={at(D.open)} durationInFrames={D.toggle}>
+      <Sequence from={F.toggle} durationInFrames={D.toggle}>
         <Scene4Toggle orientation={orientation} />
       </Sequence>
-      <Sequence from={at(D.toggle)} durationInFrames={D.breakeven}>
+      <Sequence from={F.breakeven} durationInFrames={D.breakeven}>
         <Scene5Breakeven orientation={orientation} />
       </Sequence>
-      <Sequence from={at(D.breakeven)} durationInFrames={D.cta}>
+      <Sequence from={F.cta} durationInFrames={D.cta}>
         <Scene6Cta orientation={orientation} />
       </Sequence>
     </AbsoluteFill>
