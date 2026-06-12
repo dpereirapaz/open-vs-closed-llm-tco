@@ -1,5 +1,8 @@
 # The Real Cost of Your Model — Open vs. Closed LLM TCO
 
+**Live site:** https://dpereirapaz.github.io/open-vs-closed-llm-tco/ ·
+**Promo video:** [v1.0.0 release](https://github.com/dpereirapaz/open-vs-closed-llm-tco/releases/tag/v1.0.0) (16:9 + 9:16 MP4)
+
 A small, self-contained, **zero-build** static website that:
 
 1. **Educates** — a sober, vendor-neutral briefing on the true Total Cost of Ownership (TCO) of
