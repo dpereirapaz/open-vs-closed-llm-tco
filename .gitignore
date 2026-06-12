@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+video/out/
+video/node_modules/
+*.log
+
+# Local tooling / private
+.claude/
+
+# Not for the public repo:
+# - reference/ holds the source teaching deck (third-party brand assets, not for redistribution)
+# - PLAN-*.md is the internal implementation brief
+reference/
+PLAN-*.md

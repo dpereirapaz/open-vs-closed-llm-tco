@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Real Cost of Your Model — Open vs. Closed LLM TCO</title>
+<meta name="description" content="An honest, vendor-neutral look at the total cost of ownership of closed frontier models vs. self-managed open models — plus an interactive TCO calculator.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html">The Real Cost of Your Model</a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="slides.html">Slides</a>
+      <a href="calculator.html">Calculator</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="hero-grid">
+      <div class="reveal" id="hero-copy">
+        <p class="eyebrow">Open vs. closed LLMs · honest TCO</p>
+        <h1>The license fee is the part you can see.</h1>
+        <p class="lede">
+          Closed models bill a visible $/seat or $/token. Self-managed open models move that
+          cost below the waterline — into serving, safety, compliance and the people who run it.
+          Skipping that stack is not savings; it is risk transfer. Compare both, honestly.
+        </p>
+        <div class="hero-cta">
+          <a class="btn closed" href="calculator.html">Run your own comparison →</a>
+          <a class="btn secondary" href="slides.html">Read the briefing</a>
+        </div>
+        <p style="margin-top:1.25rem;">
+          <span class="badge"><span class="dot"></span> Prices verified 12 Jun 2026</span>
+        </p>
+      </div>
+
+      <div class="iceberg-wrap reveal" id="iceberg-host">
+        <!-- Signature element: the Cost Iceberg. Original, drawn in code. -->
+        <svg class="iceberg-svg" viewBox="0 0 560 600" role="img"
+             aria-label="A cost iceberg: a small visible block labelled License and API fee above the waterline; a large submerged stack of operating costs below it. Each submerged block links into the calculator.">
+          <defs>
+            <clipPath id="berg-clip">
+              <polygon points="280,30 405,165 490,575 70,575 155,165"/>
+            </clipPath>
+          </defs>
+
+          <!-- iceberg body -->
+          <polygon points="280,30 405,165 490,575 70,575 155,165" fill="var(--closed-tint)"/>
+          <polygon points="280,30 405,165 155,165" fill="var(--closed)" opacity="0.92"/>
+
+          <!-- above-water label block -->
+          <g class="berg-above">
+            <rect x="200" y="92" width="160" height="48" rx="3" fill="var(--closed)"/>
+            <text class="berg-label" x="280" y="112" text-anchor="middle" style="font-weight:600;">License &amp; API fee</text>
+            <text class="berg-cost" x="280" y="129" text-anchor="middle" fill="#fff">the visible cost</text>
+          </g>
+
+          <!-- waterline -->
+          <line x1="20" y1="165" x2="540" y2="165" stroke="var(--slate)" stroke-width="1" stroke-dasharray="3 3"/>
+          <text class="waterline-label" x="24" y="159">waterline</text>
+
+          <!-- submerged blocks (interactive) -->
+          <g clip-path="url(#berg-clip)" id="berg-blocks"></g>
+        </svg>
+        <div class="tip" id="berg-tip" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="margin-top:2.5rem;">
+    <div class="cols-3">
+      <div class="card reveal">
+        <p class="eyebrow">The honest thesis</p>
+        <h3>Compare capability, not price tags</h3>
+        <p class="small">The right question isn't "which model is cheaper?" It is "what is the total cost
+        of the <em>capability</em> — model + stack + people + risk?"</p>
+      </div>
+      <div class="card reveal">
+        <p class="eyebrow">Every figure dated</p>
+        <h3>Sourced, not asserted</h3>
+        <p class="small">All prices, salaries and sizing assumptions live in one editable
+        <span class="mono">pricing.json</span>, each carrying its own verification date and source.</p>
+      </div>
+      <div class="card reveal">
+        <p class="eyebrow">Free &amp; private</p>
+        <h3>No tracking, no build step</h3>
+        <p class="small">Open <span class="mono">index.html</span> in any browser. No analytics, no
+        cookies, no server. Share a comparison by copying its URL.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="margin-top:2.5rem;">
+    <div class="card reveal">
+      <p class="eyebrow">Below the waterline</p>
+      <h3 style="max-width:24ch;">Hover any submerged block to see what it is. Click to open the calculator focused on it.</h3>
+      <p class="small">The same blocks become toggles in the calculator. Switch one off and the tool tells
+      you exactly which risk you just accepted — it never lets a cost disappear silently.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="disclaimer">
+      Pricing data was last verified on <strong>12 June 2026</strong> from public sources.
+      Enterprise contracts are negotiated and vary widely; figures here are representative midpoints,
+      not quotes. This tool is for directional comparison and education, not procurement or financial advice.
+    </p>
+    <p>
+      By <a href="https://www.linkedin.com/in/dpereirapaz">David Pereira</a>.
+      Code under the <a href="LICENSE">MIT License</a>; written content under
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+    </p>
+  </div>
+</footer>
+
+<script>
+/* ---- Cost iceberg: build submerged blocks, tooltips, deep-links ---- */
+(function () {
+  // Cost labels are qualitative on purpose — the calculator computes the actual
+  // staffing, which scales with your deployment size (seats / GPU fleet / tokens).
+  var BLOCKS = [
+    { key: "serving",       label: "Serving & orchestration", cost: "GPU infrastructure", tip: "vLLM/TGI serving, autoscaling and request routing. The compute floor of self-hosting; cost scales with utilization." },
+    { key: "gateway",       label: "Gateway & token accounting", cost: "platform eng · scales with seats", tip: "Routing, rate limits, budgets and per-team token metering you now build and run yourself." },
+    { key: "guardrails",    label: "Guardrails & safety", cost: "platform eng + tooling · scales with traffic", tip: "Input/output filtering, jailbreak and prompt-injection defense. Closed APIs ship much of this by default; open deployments ship none." },
+    { key: "security",      label: "Security hardening", cost: "security eng · scales with fleet", tip: "Hardening and patching the serving path. Your weights and endpoints become part of your attack surface." },
+    { key: "observability", label: "Observability & evals", cost: "platform eng + tooling · scales with fleet", tip: "Quality-drift, latency and cost-anomaly detection plus eval pipelines. Without it, users find the regressions first." },
+    { key: "rag",           label: "RAG / retrieval", cost: "infra + platform eng · scales with seats", tip: "Vector store, ingestion and grounding. Closed-vendor built-in retrieval is part of what the seat fee buys." },
+    { key: "compliance",    label: "Compliance & governance", cost: "compliance · scales with org size", tip: "EU AI Act, ISO/IEC 42001, GDPR records. Self-hosting shifts obligations toward you." },
+    { key: "oncall",        label: "People: 24/7 on-call", cost: "SRE on-call · scales with fleet", tip: "Out-of-hours incident response. The cheapest token is worthless if recovery takes hours." }
+  ];
+
+  var host = document.getElementById("berg-blocks");
+  var tip = document.getElementById("berg-tip");
+  var hostWrap = document.getElementById("iceberg-host");
+  var ns = "http://www.w3.org/2000/svg";
+
+  var top = 188, step = 46, h = 36, cx = 280;
+  BLOCKS.forEach(function (b, i) {
+    var w = 210 + i * 14;
+    var x = cx - w / 2;
+    var y = top + i * step;
+
+    var g = document.createElementNS(ns, "g");
+    g.setAttribute("class", "berg-block reveal");
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "link");
+    g.setAttribute("aria-label", b.label + " — " + b.cost + ". Open calculator.");
+    g.dataset.tip = b.tip;
+    g.dataset.cost = b.cost;
+    g.dataset.key = b.key;
+
+    var rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", x); rect.setAttribute("y", y);
+    rect.setAttribute("width", w); rect.setAttribute("height", h);
+    rect.setAttribute("rx", "3");
+    rect.setAttribute("fill", "var(--card)");
+    rect.setAttribute("stroke", "var(--line)");
+    g.appendChild(rect);
+
+    // Single centered label per box; the cost driver lives in the hover tooltip.
+    var lbl = document.createElementNS(ns, "text");
+    lbl.setAttribute("class", "berg-label");
+    lbl.setAttribute("x", cx); lbl.setAttribute("y", y + h / 2);
+    lbl.setAttribute("text-anchor", "middle");
+    lbl.setAttribute("dominant-baseline", "central");
+    lbl.textContent = b.label;
+    g.appendChild(lbl);
+
+    function go() { window.location.href = "calculator.html#c=" + b.key; }
+    g.addEventListener("click", go);
+    g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+
+    function showTip(e) {
+      tip.innerHTML = "<strong>" + b.label + "</strong>" + b.tip +
+        "<span class='tip-cost'>Cost: " + b.cost + "</span>";
+      tip.classList.add("show");
+      moveTip(e);
+    }
+    function moveTip(e) {
+      var r = hostWrap.getBoundingClientRect();
+      var px = (e.clientX !== undefined ? e.clientX : r.left + r.width / 2) - r.left;
+      var py = (e.clientY !== undefined ? e.clientY : r.top + 40) - r.top;
+      tip.style.left = Math.min(px + 12, r.width - 270) + "px";
+      tip.style.top = (py + 14) + "px";
+    }
+    g.addEventListener("mouseenter", showTip);
+    g.addEventListener("mousemove", moveTip);
+    g.addEventListener("mouseleave", function () { tip.classList.remove("show"); });
+    g.addEventListener("focus", function () {
+      var bb = rect.getBoundingClientRect();
+      var r = hostWrap.getBoundingClientRect();
+      tip.innerHTML = "<strong>" + b.label + "</strong>" + b.tip +
+        "<span class='tip-cost'>Cost: " + b.cost + "</span>";
+      tip.style.left = Math.min(bb.left - r.left, r.width - 270) + "px";
+      tip.style.top = (bb.bottom - r.top + 6) + "px";
+      tip.classList.add("show");
+    });
+    g.addEventListener("blur", function () { tip.classList.remove("show"); });
+
+    host.appendChild(g);
+  });
+
+  /* ---- Orchestrated page-load reveal (waterline rises, blocks stagger) ---- */
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reveals = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+  if (reduce) {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  } else {
+    var blocks = Array.prototype.slice.call(host.querySelectorAll(".berg-block"));
+    document.getElementById("hero-copy").classList.add("in");
+    document.getElementById("iceberg-host").classList.add("in");
+    blocks.forEach(function (el, i) {
+      setTimeout(function () { el.classList.add("in"); }, 150 + i * (700 / blocks.length));
+    });
+    document.querySelectorAll("section.wrap .reveal").forEach(function (el, i) {
+      setTimeout(function () { el.classList.add("in"); }, 200 + i * 80);
+    });
+  }
+})();
+</script>
+</body>
+</html>

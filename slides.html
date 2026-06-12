@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Briefing — The Real Cost of Your Model</title>
+<meta name="description" content="A sober, vendor-neutral briefing on the total cost of ownership of closed vs. open LLMs.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="wrap">
+    <a class="brand" href="index.html">The Real Cost of Your Model</a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="slides.html" aria-current="page">Slides</a>
+      <a href="calculator.html">Calculator</a>
+    </nav>
+  </div>
+</header>
+
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide" data-title="Title">
+    <p class="slide-kicker">A briefing · verified 12 Jun 2026</p>
+    <h2 class="title-xl">The Real Cost of Your Model</h2>
+    <p class="slide-body" style="font-size:clamp(1.1rem,2.2vw,1.6rem);">Closed vs. open LLMs, honestly priced.
+      The license fee is the cost you can see; the stack and the team are the cost below the waterline.</p>
+    <svg viewBox="0 0 320 150" width="280" height="130" aria-hidden="true" style="margin-top:1rem;">
+      <line x1="0" y1="52" x2="320" y2="52" stroke="var(--slate)" stroke-dasharray="3 3"/>
+      <polygon points="160,18 205,52 240,140 80,140 115,52" fill="var(--closed-tint)"/>
+      <polygon points="160,18 205,52 115,52" fill="var(--closed)"/>
+      <rect x="120" y="64" width="80" height="14" rx="2" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="112" y="84" width="96" height="14" rx="2" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="104" y="104" width="112" height="14" rx="2" fill="var(--card)" stroke="var(--line)"/>
+    </svg>
+    <p class="fn">By David Pereira · https://www.linkedin.com/in/dpereirapaz · Content CC&nbsp;BY&nbsp;4.0, code MIT.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" data-title="The wrong question">
+    <p class="slide-kicker">01 · Framing</p>
+    <h2>The question everyone asks wrong.</h2>
+    <div class="slide-body two-col">
+      <div>
+        <p><strong>Asked:</strong> "Which model is cheaper?"</p>
+        <p class="slate">A per-token or per-seat number, compared in isolation.</p>
+      </div>
+      <div>
+        <p><strong>Right:</strong> "What is the total cost of the <em>capability</em>?"</p>
+        <p class="slate">Model + serving stack + safety + compliance + the people who run it + the risk you carry.</p>
+      </div>
+    </div>
+    <p class="fn">The visible price is one line item in a longer invoice. This briefing makes the rest visible.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" data-title="The closed offer">
+    <p class="slide-kicker">02 · The closed-model offer</p>
+    <h2>What $/seat and $/token actually buy.</h2>
+    <div class="slide-body">
+      <p>Managed inference, SLAs, security certifications, guardrails, model upgrades and support — amortized
+      by the vendor across thousands of customers.</p>
+      <ul class="mono" style="font-size:0.95em;">
+        <li>ChatGPT Enterprise ≈ <strong>$60</strong>/user/mo (band $45–75, ~150-seat min)<span class="fn-num"> [1]</span></li>
+        <li>Claude Enterprise ≈ <strong>$20</strong>/seat + committed consumption<span class="fn-num"> [1]</span></li>
+        <li>GPT-5.5 API <strong>$5 / $30</strong> per MTok · Claude Opus 4.8 <strong>$5 / $25</strong><span class="fn-num"> [2]</span></li>
+        <li>Claude Sonnet 4.6 <strong>$3 / $15</strong> · GPT-5.4 <strong>$2.50 / $15</strong><span class="fn-num"> [2]</span></li>
+      </ul>
+    </div>
+    <p class="fn"><span class="fn-num">[1]</span> Vendor seat pricing, negotiated bands. <span class="fn-num">[2]</span> Public API list prices, input/output per million tokens. All from public sources, verified 12 Jun 2026.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" data-title="The open promise">
+    <p class="slide-kicker">03 · The open-model promise</p>
+    <h2>Prices that look 5–50× cheaper.</h2>
+    <div class="slide-body">
+      <ul class="mono" style="font-size:0.95em;">
+        <li>DeepSeek V3.1 ≈ <strong>$0.60 / $1.70</strong> per MTok (managed host)<span class="fn-num"> [3]</span></li>
+        <li>Llama 4 Maverick ≈ <strong>$0.27 / $0.85</strong> per MTok<span class="fn-num"> [3]</span></li>
+      </ul>
+      <p>Plus weight ownership, data sovereignty, no vendor lock-in and fine-tuning freedom.</p>
+      <p class="risk-fg"><strong>One distinction first:</strong> open <em>weights</em> ≠ open <em>source</em>.
+      Llama, Mistral, DeepSeek and Qwen publish weights and a permissive-ish license — not the training
+      data or the full recipe. You get the engine, not the factory.</p>
+    </div>
+    <p class="fn"><span class="fn-num">[3]</span> Managed open-model API list prices, from public sources, verified 12 Jun 2026.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" data-title="The iceberg">
+    <p class="slide-kicker">04 · The iceberg</p>
+    <h2>The fee is above the line. The work is below it.</h2>
+    <div class="slide-body two-col" style="align-items:center;">
+      <svg viewBox="0 0 320 230" width="100%" height="auto" aria-label="Cost iceberg with submerged operating layers">
+        <line x1="0" y1="40" x2="320" y2="40" stroke="var(--slate)" stroke-dasharray="3 3"/>
+        <text x="4" y="34" class="berg-cost">waterline</text>
+        <polygon points="160,8 200,40 250,222 70,222 120,40" fill="var(--closed-tint)"/>
+        <polygon points="160,8 200,40 120,40" fill="var(--closed)"/>
+        <text x="160" y="28" text-anchor="middle" fill="#fff" style="font-size:9px;font-family:var(--font-ui);">License &amp; API</text>
+        <!-- submerged labels -->
+        <g style="font-family:var(--font-ui);font-size:9px;fill:var(--ink);">
+          <text x="160" y="58" text-anchor="middle">Serving &amp; orchestration</text>
+          <text x="160" y="76" text-anchor="middle">Gateway &amp; token accounting</text>
+          <text x="160" y="94" text-anchor="middle">Guardrails &amp; safety</text>
+          <text x="160" y="112" text-anchor="middle">Security hardening</text>
+          <text x="160" y="130" text-anchor="middle">Observability &amp; evals</text>
+          <text x="160" y="148" text-anchor="middle">RAG / retrieval</text>
+          <text x="160" y="166" text-anchor="middle">HA / DR · fine-tuning</text>
+          <text x="160" y="184" text-anchor="middle">Compliance &amp; governance</text>
+          <text x="160" y="206" text-anchor="middle" style="font-weight:600;">…and the people who run it</text>
+        </g>
+      </svg>
+      <div>
+        <p>Self-hosting a frontier-class open model means standing up — and staffing — every layer a closed
+        vendor ships by default: serving, gateway, guardrails, security, observability, RAG, fine-tuning,
+        HA/DR, compliance, and on-call.</p>
+        <p class="slate">The same blocks become toggles in the calculator.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" data-title="Infrastructure reality">
+    <p class="slide-kicker">05 · Infrastructure reality</p>
+    <h2>Utilization is destiny.</h2>
+    <div class="slide-body">
+      <ul class="mono" style="font-size:0.95em;">
+        <li>H100 on-demand ≈ <strong>$1.50–3/hr</strong> (neoclouds) vs <strong>$6–12/hr</strong> (hyperscalers)<span class="fn-num"> [4]</span></li>
+        <li>H200 median ≈ <strong>$3.4/hr</strong> · 8×H100 node purchase ≈ <strong>$250–300k</strong><span class="fn-num"> [4]</span></li>
+      </ul>
+      <p>A GPU idling at 30% utilization roughly <strong>triples</strong> your effective token price.
+      You must provision for peak but you pay for the average. The headline $/hr is the easy part;
+      keeping the silicon busy is the hard part.</p>
+    </div>
+    <p class="fn"><span class="fn-num">[4]</span> Representative 2026 cloud-GPU and hardware figures from public sources, verified 12 Jun 2026.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" data-title="The platform layer">
+    <p class="slide-kicker">06 · The platform layer</p>
+    <h2>You now build what the vendor amortized.</h2>
+    <div class="slide-body">
+      <p>vLLM/TGI serving, a model gateway, token accounting, the prompt caching you used to get for free,
+      versioning and rollback, eval harnesses.</p>
+      <p><strong>Closed vendors amortize this across thousands of customers. You amortize it across one.</strong></p>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" data-title="Safety & security">
+    <p class="slide-kicker">07 · Safety &amp; security</p>
+    <h2>When you self-host, you also self-secure.</h2>
+    <div class="slide-body two-col">
+      <div>
+        <p><strong>Delegated to the closed vendor</strong></p>
+        <ul><li>Jailbreak &amp; prompt-injection resistance</li><li>Output filtering &amp; abuse defense</li><li>Tenant isolation, hardened endpoints</li></ul>
+      </div>
+      <div>
+        <p class="risk-fg"><strong>On you, when self-hosted</strong></p>
+        <ul><li>Guardrails (input/output, jailbreaks)</li><li>DLP, red-teaming, CVE patching</li><li>Your weights &amp; endpoints are now attack surface</li></ul>
+      </div>
+    </div>
+    <p class="fn">Closed APIs ship much of this by default; open deployments ship <em>nothing</em> by default. No internal safety team turns "open" into a hidden liability.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-title="Compliance">
+    <p class="slide-kicker">08 · The compliance layer</p>
+    <h2>Sovereignty is contractual, not physical.</h2>
+    <div class="slide-body">
+      <p>EU AI Act obligations (GPAI provider vs. deployer roles, transparency, logging), GDPR, ISO/IEC 42001,
+      sector rules. Self-hosting shifts obligations <em>toward</em> you that a closed vendor partially carries.</p>
+      <p class="slate">What actually delivers sovereignty is contracts, data residency and access controls —
+      a zero-retention VPC endpoint with SOC&nbsp;2 / ISO 27001 / ISO 42001 is equivalent for most use cases.
+      Where the weights physically live is rarely the deciding factor.</p>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" data-title="The people">
+    <p class="slide-kicker">09 · The people</p>
+    <h2>The cheapest token still needs a team.</h2>
+    <div class="slide-body">
+      <ul class="mono" style="font-size:0.95em;">
+        <li>Platform/ML engineer ≈ <strong>$150k</strong> · SRE ≈ <strong>$150k</strong><span class="fn-num"> [5]</span></li>
+        <li>Security engineer ≈ <strong>$160k</strong> · Compliance ≈ <strong>$130k</strong> (loaded, annual)<span class="fn-num"> [5]</span></li>
+      </ul>
+      <p>Even fractional allocations dominate small deployments. A token at $0.60/MTok is worthless if it
+      needs $40k/month of engineers around it.</p>
+    </div>
+    <p class="fn"><span class="fn-num">[5]</span> Loaded annual cost, US midpoints; EU often 0.7–0.9×. Editable in the calculator's Assumptions. Verified 12 Jun 2026.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide" data-title="When open wins">
+    <p class="slide-kicker">10 · When open wins</p>
+    <h2>The crossover is real — it just sits further right.</h2>
+    <div class="slide-body">
+      <ul>
+        <li>High, <strong>sustained</strong> volume (so GPUs stay busy)</li>
+        <li>Strict data-sovereignty or residency mandates</li>
+        <li>Deep customization / fine-tuning needs</li>
+        <li>Latency control · an existing platform team · a long horizon</li>
+      </ul>
+      <p class="slate">Per-token price suggests open wins immediately. Total cost of the capability moves the
+      break-even point to the right — sometimes far to the right.</p>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide" data-title="When closed wins">
+    <p class="slide-kicker">11 · When closed wins</p>
+    <h2>Spiky, frontier, fast, and outsourced.</h2>
+    <div class="slide-body">
+      <ul>
+        <li>Spiky or low volume (utilization can't be kept high)</li>
+        <li>No platform team · time-to-market matters</li>
+        <li>Frontier capability requirements, especially agentic tasks</li>
+        <li>Compliance outsourcing · predictable per-seat budgeting</li>
+      </ul>
+      <p class="slate">It is rarely open <em>vs.</em> closed. It is a governed portfolio — frontier for the
+      hardest work, optimized tiers for volume, open weights for the specific niches that justify them.</p>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide" data-title="The third way">
+    <p class="slide-kicker">12 · The third way</p>
+    <h2>Open weights, closed-style operations.</h2>
+    <div class="slide-body">
+      <p>Managed open-model APIs (Together, Fireworks, Groq class) give you open weights without running the
+      infrastructure. Sovereignty trade-offs sit between self-hosting and a closed vendor; the cost profile
+      sits between the two as well.</p>
+      <p class="slate">In the calculator, this path collapses the infrastructure components to $0 — but
+      the sovereignty and accountability components remain. The third way removes infrastructure, not
+      accountability.</p>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide" data-title="Goodhart's warning">
+    <p class="slide-kicker">13 · Goodhart's warning</p>
+    <h2>Don't optimize the metric at the expense of the goal.</h2>
+    <div class="slide-body">
+      <p>The metric is per-token price. The goal is reliable, safe, compliant capability per euro.
+      Optimize the first hard enough and you quietly sacrifice the second.</p>
+      <p><strong>Measure cost per <em>outcome</em>, not cost per token.</strong> Different jobs, different
+      tools — the same logic as any other supply chain.</p>
+    </div>
+  </section>
+
+  <!-- 15 -->
+  <section class="slide" data-title="Try it yourself">
+    <p class="slide-kicker">14 · Try it yourself</p>
+    <h2>Run your own numbers.</h2>
+    <div class="slide-body two-col" style="align-items:center;">
+      <div>
+        <p>The calculator turns this briefing into a tool: set your seats and volume, choose your open
+        scenario, and toggle each component to see the cost <em>and</em> the risk you accept by skipping it.</p>
+        <p class="mono" id="repo-url-text" style="font-size:0.95em;"></p>
+        <a class="btn closed no-print" href="calculator.html">Open the calculator →</a>
+      </div>
+      <div style="text-align:center;">
+        <div id="qr" class="qr" role="img" aria-label="QR code linking to the project repository"></div>
+        <p class="fn">Free. Open source. No tracking.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- overview grid -->
+<div class="overview" id="overview" role="dialog" aria-label="Slide overview" aria-modal="true">
+  <div class="wrap">
+    <h3>Overview <span class="small slate">— press ESC or click a slide</span></h3>
+    <div class="ov-grid" id="ov-grid"></div>
+  </div>
+</div>
+
+<!-- progress + controls -->
+<div class="deck-bar no-print"><div class="fill" id="deck-fill"></div></div>
+<div class="deck-ctrl no-print">
+  <button id="prev" aria-label="Previous slide">‹</button>
+  <span class="deck-count" id="deck-count">1 / 15</span>
+  <button id="next" aria-label="Next slide">›</button>
+  <button id="ov-btn" aria-label="Overview (Esc)" title="Overview">▦</button>
+</div>
+
+<script src="js/qrcode.min.js"></script>
+<script src="js/slides.js"></script>
+</body>
+</html>

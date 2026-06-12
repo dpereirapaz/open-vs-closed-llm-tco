@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCO Calculator — The Real Cost of Your Model</title>
+<meta name="description" content="Interactive total-cost-of-ownership calculator comparing closed frontier LLMs against self-managed open models.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="wrap">
+    <a class="brand" href="index.html">The Real Cost of Your Model</a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="slides.html">Slides</a>
+      <a href="calculator.html" aria-current="page">Calculator</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div style="display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-top:1.5rem;">
+    <h1 style="font-size:var(--t-34);margin:0;">TCO Calculator</h1>
+    <span class="badge"><span class="dot"></span> <span id="asof-badge">Prices verified 12 Jun 2026</span></span>
+  </div>
+  <p class="slate" style="max-width:70ch;">Compare the monthly total cost of ownership of a closed reference
+  against a self-managed open deployment. Every figure traces to <span class="mono">data/pricing.json</span>.
+  Toggle a component off and the tool shows you the risk you just accepted.</p>
+
+  <div id="calc-app" class="calc-layout">
+
+    <!-- LEFT: inputs -->
+    <section class="panel" aria-label="Inputs">
+      <div class="panel-section">
+        <h3>Profile</h3>
+        <div class="field">
+          <label>Presets</label>
+          <div class="preset-row" id="presets"></div>
+        </div>
+        <div class="field">
+          <div class="field-row"><label for="seats-range">Seats</label><span class="field-val" id="seats-val">250</span></div>
+          <input type="range" id="seats-range" min="0" max="1" step="0.001" value="0.5" aria-describedby="seats-val">
+          <span class="hint">10 – 10,000 (log scale)</span>
+        </div>
+        <div class="field">
+          <div class="field-row"><label for="tokens-range">Tokens / month</label><span class="field-val" id="tokens-val">3B</span></div>
+          <input type="range" id="tokens-range" min="0" max="1" step="0.001" value="0.7" aria-describedby="tokens-val">
+          <span class="hint">1M – 100B · split <span id="tokens-split" class="mono"></span></span>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>Closed reference</h3>
+        <div class="radio-set" role="radiogroup" aria-label="Closed vendor">
+          <label><input type="radio" name="cv" value="openai"><span>OpenAI <span class="small slate">— seats + GPT-5.5</span></span></label>
+          <label><input type="radio" name="cv" value="anthropic"><span>Anthropic <span class="small slate">— seats + Claude Opus 4.8</span></span></label>
+          <label><input type="radio" name="cv" value="blend" checked><span>Blend of both <span class="small slate">— average</span></span></label>
+        </div>
+        <label style="display:flex;gap:0.5rem;align-items:center;margin-top:0.6rem;font-weight:400;">
+          <input type="checkbox" id="midmix"> <span class="small">Use mid-tier model mix (30% flagship / 70% mid)</span>
+        </label>
+        <label style="display:flex;gap:0.5rem;align-items:center;margin-top:0.35rem;font-weight:400;">
+          <input type="checkbox" id="admin" checked> <span class="small">Include admin overhead (0.1 FTE)</span>
+        </label>
+      </div>
+
+      <div class="panel-section">
+        <h3>Open scenario</h3>
+        <div class="radio-set" role="radiogroup" aria-label="Open scenario">
+          <label><input type="radio" name="os" value="onprem"><span>Self-hosted on-prem</span></label>
+          <label><input type="radio" name="os" value="cloud" checked><span>Self-hosted cloud GPU</span></label>
+          <label><input type="radio" name="os" value="managed"><span>Managed open-model API</span></label>
+        </div>
+
+        <div class="sub-options" id="sub-cloud">
+          <div class="field">
+            <label for="gpu-type">GPU type</label>
+            <select id="gpu-type">
+              <option value="h100">H100</option>
+              <option value="h200">H200</option>
+              <option value="b200">B200</option>
+            </select>
+          </div>
+          <div class="field" id="cloud-host-field">
+            <label for="cloud-host">Host</label>
+            <select id="cloud-host">
+              <option value="neocloud">Neocloud (~$2.50/hr)</option>
+              <option value="hyperscaler">Hyperscaler (~$7/hr)</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="reserved">Reserved capacity</label><span class="field-val" id="reserved-val">50%</span></div>
+            <input type="range" id="reserved" min="0" max="1" step="0.05" value="0.5">
+            <span class="hint">Share on a 1–3 yr commit (discount in Assumptions)</span>
+          </div>
+        </div>
+
+        <div class="sub-options hidden" id="sub-onprem">
+          <p class="hint">8×H100 node capex amortized over 36 months + EU colo &amp; power. Edit in Assumptions.</p>
+        </div>
+
+        <div class="sub-options hidden" id="sub-managed">
+          <div class="field">
+            <label for="open-model">Open model (managed host)</label>
+            <select id="open-model">
+              <option value="deepseek_v3_1_together">DeepSeek V3.1 — $0.60/$1.70</option>
+              <option value="deepseek_v4_pro">DeepSeek V4 Pro — $2.10/$4.40</option>
+              <option value="llama_4_maverick">Llama 4 Maverick — $0.27/$0.85</option>
+              <option value="llama_3_3_70b">Llama 3.3 70B — $0.88/$0.88</option>
+            </select>
+          </div>
+          <p class="hint">Infrastructure components collapse to $0 (carried by the provider). Sovereignty-relevant components remain.</p>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <details class="drawer">
+          <summary>Assumptions</summary>
+          <p class="hint">Sizing &amp; salary defaults. EU loaded costs are often 0.7–0.9× US figures.</p>
+          <div class="drawer-body" id="assump-body"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- CENTER: component stack -->
+    <section aria-label="Component stack">
+      <div class="panel">
+        <h3>The stack you operate</h3>
+        <p class="hint" style="margin-top:-0.4rem;">Mandatory components are locked. Toggle optional ones; each removal moves a cost out and a risk in.</p>
+        <div class="comp-stack" id="comp-stack"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: outputs -->
+    <section aria-label="Results">
+      <div class="panel">
+        <h3>Monthly TCO</h3>
+        <div class="headline-cards">
+          <div class="hc closed">
+            <div class="hc-label">Closed</div>
+            <div class="hc-big" id="hc-closed">—</div>
+            <div class="hc-sub" id="hc-closed-yr"></div>
+          </div>
+          <div class="hc open">
+            <div class="hc-label">Open</div>
+            <div class="hc-big" id="hc-open">—</div>
+            <div class="hc-sub" id="hc-open-yr"></div>
+          </div>
+        </div>
+        <div class="delta" id="delta"></div>
+      </div>
+
+      <div class="chart-wrap" style="margin-top:1rem;">
+        <h4>Cost composition</h4>
+        <svg class="chart-svg" id="bar-svg" role="img" aria-label="Stacked bar comparison of closed vs open monthly cost"></svg>
+        <div class="legend">
+          <span class="key"><span class="sw" style="background:var(--closed)"></span>Closed</span>
+          <span class="key"><span class="sw" style="background:var(--open)"></span>Open infra</span>
+          <span class="key"><span class="sw" style="background:var(--open-3)"></span>Open ops/platform</span>
+          <span class="key"><span class="sw" style="background:var(--risk)"></span>Safety</span>
+        </div>
+        <div class="table-toggle"><button data-toggle-table="bar-table" data-chart="bar-svg">View as table</button></div>
+        <table class="data-table hidden" id="bar-table"></table>
+      </div>
+
+      <div class="chart-wrap" style="margin-top:1rem;">
+        <h4>Break-even</h4>
+        <svg class="chart-svg" id="be-svg" role="img" aria-label="Breakeven curve: closed and open monthly TCO across tokens per month"></svg>
+        <div class="legend">
+          <span class="key"><span class="sw" style="background:var(--closed)"></span>Closed</span>
+          <span class="key"><span class="sw" style="background:var(--open)"></span>Open</span>
+        </div>
+        <p class="small" id="be-note"></p>
+      </div>
+
+      <div class="risks" style="margin-top:1rem;">
+        <h4>Accepted risks (<span id="risk-count">0</span>)</h4>
+        <div id="risks-body"></div>
+      </div>
+
+      <div class="no-print" style="margin-top:1rem;display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <button class="btn secondary" id="copy-link">Copy link</button>
+        <button class="btn" id="download-report">Download summary</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="disclaimer" id="disclaimer-text">
+      Pricing data was last verified on 12 June 2026 from public sources.
+      Enterprise contracts are negotiated and vary widely; figures here are representative midpoints,
+      not quotes. This tool is for directional comparison and education, not procurement or financial advice.
+    </p>
+    <p>By <a href="https://www.linkedin.com/in/dpereirapaz">David Pereira</a>. Code under <a href="LICENSE">MIT</a>; content under
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  </div>
+</footer>
+
+<script src="js/charts.js"></script>
+<script src="js/calculator.js"></script>
+</body>
+</html>

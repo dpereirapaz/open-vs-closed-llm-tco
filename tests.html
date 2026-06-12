@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit checks — TCO engine</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/main.css">
+<style>
+  body { padding: 2rem; }
+  .t { font-family: var(--font-mono); font-size: var(--t-13); padding: 0.3rem 0.5rem; border-bottom: var(--hair); display: flex; gap: 0.75rem; }
+  .t .st { width: 4rem; font-weight: 600; }
+  .pass .st { color: var(--open); }
+  .fail .st { color: var(--risk); }
+  #summary { font-family: var(--font-mono); font-size: var(--t-18); margin: 1rem 0; }
+</style>
+</head>
+<body>
+<h1 style="font-size:var(--t-34);">TCO engine — unit checks</h1>
+<p class="slate">Loads the same <span class="mono">js/calculator.js</span> the calculator uses, plus
+<span class="mono">data/pricing.js</span> (mirror of <span class="mono">pricing.json</span>), and asserts
+the formulas in the plan. Hand computations are documented in the source of this file.</p>
+<div id="summary">Running…</div>
+<div id="results"></div>
+
+<!-- Load data as a global (works from file:// — no fetch) and the engine -->
+<script src="data/pricing.js"></script>
+<script src="js/calculator.js"></script>
+<script>
+/* ============================================================
+   HAND COMPUTATIONS (config used for the three presets):
+   closedVendor=blend, midMix=off, adminOverhead=on,
+   openScenario=cloud, gpu=h100 neocloud ($2.50/hr),
+   reservedShare=0.5 (reserved_discount 0.35), ALL components on.
+   Constants: ratio 3 (out=1/4), 730h/mo, 2,628,000 s/mo,
+   200 tok/s/GPU * 0.40 util = 80 tok/s sustained per GPU.
+
+   Seat price (blend): seats<150 -> (business 20 + claude 20)/2 = 20
+                       seats>=150 -> (enterprise 60 + claude 20)/2 = 40
+   API price (blend flagship): in (5+5)/2 = 5 ; out (30+25)/2 = 27.5
+   => per MTok mix = 0.75*5 + 0.25*27.5 = 10.625
+   Admin = 0.1 * 150000 / 12 = 1250
+
+   STAFFING (scaled): FTE = max(fte_min, fte_ref * (driver/reference)^k).
+   Reference = Department (250 seats, 4 base GPUs, 3000 MTok). At that scale
+   every component's FTE equals its fte_ref, so the Department total is
+   IDENTICAL to the old flat-FTE model (continuity check). Drivers: on-call,
+   security, observability -> GPUs; guardrails -> tokens; gateway, rag,
+   compliance, lifecycle -> seats; fine-tuning -> fixed. k=0.5 for ops roles.
+   Cloud infra per GPU = 2.50 * 730 * (1 - 0.35*0.5) = 1505.625
+   HA/DR (x2) cost delta = infraBase (doubles infra). Mandatory non-serving
+   = gateway (seats-scaled) + identity 300 + monitoring 200.
+
+   DEPT   (250 / 3000, 4 GPU): infraBase=6022.5; FTEs == fte_ref
+     closed = 250*40 + 3000*10.625 + 1250 = 43125
+     open   = 41462  (unchanged from flat model — reference scale)
+   PILOT  (50 / 500, 1 GPU): team floors out (security 0.15, oncall 0.25, ...)
+     closed = 50*20 + 500*10.625 + 1250 = 7563
+     open   = 23787  (smaller than Department, as expected)
+   ENTERPRISE (1000 / 15000, 18 GPU): team grows ~sqrt(4.5) (oncall ~1.06 FTE)
+     closed = 1000*40 + 15000*10.625 + 1250 = 200625
+     open   = 104416  (larger than Department, as expected)
+   ============================================================ */
+
+(function () {
+  var DATA = window.PRICING, T = window.TCO;
+  var results = document.getElementById("results");
+  var pass = 0, fail = 0;
+
+  function assert(name, cond, got, want) {
+    var div = document.createElement("div");
+    div.className = "t " + (cond ? "pass" : "fail");
+    div.innerHTML = '<span class="st">' + (cond ? "PASS" : "FAIL") + '</span><span>' + name +
+      (cond ? "" : ' — got ' + got + ', want ' + want) + '</span>';
+    results.appendChild(div);
+    cond ? pass++ : fail++;
+  }
+  function near(a, b, tol) { return Math.abs(a - b) <= (tol === undefined ? 1 : tol); }
+
+  function base(seats, tokensM) {
+    return {
+      seats: seats, tokensM: tokensM, closedVendor: "blend", midMix: false, adminOverhead: true,
+      openScenario: "cloud", gpuType: "h100", cloudHost: "neocloud", reservedShare: 0.5,
+      openModel: "deepseek_v3_1_together",
+      components: { guardrails: true, security: true, observability: true, rag: true, finetuning: true, ha_dr: true, oncall: true, compliance: true, redteam: true, lifecycle: true },
+      assumptions: {}
+    };
+  }
+
+  // token split
+  var sp = T.splitTokens(3000, 3);
+  assert("splitTokens(3000,3) input = 2250 MTok", near(sp.inMTok, 2250), sp.inMTok, 2250);
+  assert("splitTokens(3000,3) output = 750 MTok", near(sp.outMTok, 750), sp.outMTok, 750);
+
+  // seat & api prices
+  assert("blend seat price (pilot, <150 seats) = 20", near(T.seatPrice(base(50, 500), DATA), 20), T.seatPrice(base(50, 500), DATA), 20);
+  assert("blend seat price (dept, >=150 seats) = 40", near(T.seatPrice(base(250, 3000), DATA), 40), T.seatPrice(base(250, 3000), DATA), 40);
+  var ap = T.closedApiPrice(base(250, 3000), DATA);
+  assert("blend API in = 5", near(ap.in, 5), ap.in, 5);
+  assert("blend API out = 27.5", near(ap.out, 27.5), ap.out, 27.5);
+
+  // GPU sizing (haFactor 1)
+  assert("GPU sizing pilot = 1", T.gpusNeeded(base(50, 500), DATA, 1) === 1, T.gpusNeeded(base(50, 500), DATA, 1), 1);
+  assert("GPU sizing dept = 4", T.gpusNeeded(base(250, 3000), DATA, 1) === 4, T.gpusNeeded(base(250, 3000), DATA, 1), 4);
+  assert("GPU sizing enterprise = 18", T.gpusNeeded(base(1000, 15000), DATA, 1) === 18, T.gpusNeeded(base(1000, 15000), DATA, 1), 18);
+
+  // preset totals vs hand computation
+  // Open totals now reflect SCALED staffing (floor + sub-linear growth, k=0.5).
+  // Department is the staffing reference, so its FTEs equal the original
+  // constants and its total is unchanged from the flat-FTE model (41462) —
+  // a continuity check. Pilot is smaller (team floors out); Enterprise is
+  // larger (~1.06 on-call FTE for an 18-GPU fleet).
+  var cases = [
+    ["Pilot", 50, 500, 7563, 23787],
+    ["Department", 250, 3000, 43125, 41462],
+    ["Enterprise", 1000, 15000, 200625, 104416]
+  ];
+  cases.forEach(function (c) {
+    var st = base(c[1], c[2]);
+    var closed = Math.round(T.computeClosed(st, DATA).total);
+    var open = Math.round(T.computeOpen(st, DATA).total);
+    assert(c[0] + " closed TCO = " + c[3], near(closed, c[3], 1), closed, c[3]);
+    assert(c[0] + " open TCO = " + c[4], near(open, c[4], 1), open, c[4]);
+  });
+
+  // breakeven solver: crossing at ~2.67B tokens (2670 MTok) for 250 seats
+  var be = T.breakeven(base(250, 3000), DATA);
+  assert("breakeven crossing found", be.crossing !== null, be.crossing, "non-null");
+  assert("breakeven crossing in 2.0B–3.5B tok/mo", be.crossing >= 2000 && be.crossing <= 3500, be.crossing, "2000–3500 MTok");
+  // sanity: below crossing closed cheaper, above crossing open cheaper
+  var lo = base(250, 1000), hi = base(250, 10000);
+  assert("below crossing: closed cheaper", T.computeClosed(lo, DATA).total < T.computeOpen(lo, DATA).total, "", "");
+  assert("above crossing: open cheaper", T.computeOpen(hi, DATA).total < T.computeClosed(hi, DATA).total, "", "");
+
+  // ---- staffing model (scaled FTE) ----
+  var ref = DATA.staffing_reference;
+  // at the reference scale, scaled FTE == fte_ref (continuity)
+  var secStaff = DATA.components.security.staffing;
+  assert("scaledFte at reference = fte_ref (security 0.25)",
+    near(T.scaledFte(secStaff, { seats: ref.seats, gpus: ref.gpus, tokensM: ref.tokens_m }, ref), 0.25, 0.001),
+    T.scaledFte(secStaff, { seats: ref.seats, gpus: ref.gpus, tokensM: ref.tokens_m }, ref), 0.25);
+  // floor applies for tiny deployments: security floors at 0.15 (1 GPU)
+  assert("scaledFte respects floor (security >= 0.15 at 1 GPU)",
+    T.scaledFte(secStaff, { seats: 50, gpus: 1, tokensM: 500 }, ref) === 0.15,
+    T.scaledFte(secStaff, { seats: 50, gpus: 1, tokensM: 500 }, ref), 0.15);
+  // sub-linear growth: 18 GPUs (4.5x) -> security 0.25*sqrt(4.5) ≈ 0.530
+  assert("scaledFte sub-linear (security ≈ 0.53 at 18 GPU)",
+    near(T.scaledFte(secStaff, { seats: 1000, gpus: 18, tokensM: 15000 }, ref), 0.530, 0.005),
+    T.scaledFte(secStaff, { seats: 1000, gpus: 18, tokensM: 15000 }, ref), 0.530);
+  // enterprise on-call crosses 1 FTE
+  var entOpen = T.computeOpen(base(1000, 15000), DATA);
+  var oncall = entOpen.parts.find(function (p) { return p.key === "oncall"; });
+  assert("enterprise on-call > 1.0 FTE", oncall.fte > 1.0, oncall.fte, ">1.0");
+  // per-component FTE override pins the value regardless of scale
+  var ovState = base(1000, 15000); ovState.assumptions.fteOverride = { oncall: 0.5 };
+  var ovOpen = T.computeOpen(ovState, DATA);
+  var ovOncall = ovOpen.parts.find(function (p) { return p.key === "oncall"; });
+  assert("FTE override pins on-call to 0.5", ovOncall.fte === 0.5, ovOncall.fte, 0.5);
+
+  // managed scenario collapses infra; HA/DR shown as $0
+  var m = base(250, 3000); m.openScenario = "managed";
+  var mo = T.computeOpen(m, DATA);
+  var haPart = mo.parts.find(function (p) { return p.key === "ha_dr"; });
+  assert("managed: HA/DR cost = 0 (provider-carried)", haPart && haPart.value === 0, haPart && haPart.value, 0);
+  assert("managed: no GPUs", mo.gpus === 0, mo.gpus, 0);
+
+  var s = document.getElementById("summary");
+  s.textContent = pass + " passed, " + fail + " failed";
+  s.style.color = fail ? "var(--risk)" : "var(--open)";
+})();
+</script>
+</body>
+</html>
